@@ -5,12 +5,13 @@ import pinoHttp from 'pino-http';
 import dotenv from 'dotenv';
 
 const app = express();
+dotenv.config()
 
-
-app.use(cors)
+app.use(cors())
 app.use(express.json());
 app.use(helmet());
 app.use(pinoHttp());
+
 
 app.get("/notes", (req, res) =>{
     res.status(200).json(
@@ -36,11 +37,15 @@ app.get('/test-error', () => {
 app.use((req, res) => {
   res.status(404).json({ message: "Route not found" });
 });
-app.use((err, req, res, next)=>{
-res.status(500).json({
-    message: err.message
-})
-})
+app.use((err, req, res, next) => {
+  res.status(500).json({
+    status: 500,
+    message: 'Something went wrong',
+    data: {
+      message: err.message || 'Internal Server Error',
+    },
+  });
+});
 app.listen(process.env.PORT, () => {
-  console.log(`Server is running on localhost:${process.env.PORT}`);
+  console.log(`Server is running on localhost:${process.env.PORT || 3000}`);
 });
