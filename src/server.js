@@ -31,7 +31,7 @@ app.get("/notes/:noteId", (req, res)=>{
         }
     )
 })
-app.get('/test-error', () => {
+app.get('/test-error', (req, res, next) => {
   throw new Error('Simulated server error');
 });
 
@@ -49,6 +49,6 @@ app.use((err, req, res, next) => {
     },
   });
 });
-app.listen(process.env.PORT, () => {
+app.listen(PORT, () => {
   console.log(`Server is running on localhost:${PORT}`);
 });
