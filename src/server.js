@@ -41,3 +41,6 @@ res.status(500).json({
     message: err.message
 })
 })
+app.listen(process.env.PORT, () => {
+  console.log(`Server is running on localhost:${process.env.PORT}`);
+});
