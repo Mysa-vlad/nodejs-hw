@@ -4,8 +4,11 @@ import helmet from "helmet";
 import pinoHttp from 'pino-http';
 import dotenv from 'dotenv';
 
+
 const app = express();
 dotenv.config()
+const PORT = parseInt(process.env.PORT, 10) || 3000;
+
 
 app.use(cors())
 app.use(express.json());
@@ -47,5 +50,5 @@ app.use((err, req, res, next) => {
   });
 });
 app.listen(process.env.PORT, () => {
-  console.log(`Server is running on localhost:${process.env.PORT || 3000}`);
+  console.log(`Server is running on localhost:${PORT}`);
 });
