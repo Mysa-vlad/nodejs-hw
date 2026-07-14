@@ -1,6 +1,5 @@
 import express from "express";
 import cors from "cors";
-import helmet from "helmet";
 import dotenv from 'dotenv';
 import { connectMongoDB } from "./db/connectMongoDB.js";
 import { logger } from "./middleware/logger.js";
@@ -9,14 +8,14 @@ import { errorHandler } from "./middleware/errorHandler.js";
 import router from "./routes/notesRoutes.js";
 const app = express();
 dotenv.config()
-const PORT = parseInt(process.env.PORT, 10) || 3000;
+const PORT = process.env.PORT || 3000;
 
 
 app.use(cors())
 app.use(express.json());
-app.use(router);
-app.use(helmet());
 app.use(logger);
+app.use(router);
+
 
 
 
