@@ -3,9 +3,33 @@ import createHttpError from "http-errors";
 import { Note } from "../models/note.js";
 
 export const getAllNotes = async (req, res) => {
-  const note = await Note.find();
+const { page = 1, perPage = 10, tag, search } = req.query;
+const skip = (page - 1) * perPage;
 
-  res.status(200).json(note);
+const noteQuery = await Note.find();
+
+if (search) {
+      noteQuery.$or = [
+        { title: { $regex: search, $options: 'i' } },
+        { content: { $regex: search, $options: 'i' } },
+      ];
+    }
+    if (tag) {
+    noteQuery.where("tag").equals(tag);
+  }
+ const [totalNotes, notes] = await Promise.all([
+    noteQuery.clone().countDocuments(),
+    noteQuery.skip(skip).limit(perPage),
+  ]);
+  const totalPages = Math.ceil(totalNotes / perPage);
+
+  res.status(200).json({
+  page,
+  perPage,
+  totalNotes,
+  totalPages,
+  notes,
+});
 };
 export const getNoteById = async(req, res)=> {
     const { noteId} = req.params;
