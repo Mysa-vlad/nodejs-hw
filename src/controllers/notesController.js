@@ -9,10 +9,11 @@ const skip = (page - 1) * perPage;
 const noteQuery = await Note.find();
 
 if (search) {
-      noteQuery.$or = [
-        { title: { $regex: search, $options: 'i' } },
-        { content: { $regex: search, $options: 'i' } },
-      ];
+      noteQuery.where = ({
+     title: { $regex: search, $options: 'i' } ,
+     content: { $regex: search, $options: 'i' },
+      }
+      )
     }
     if (tag) {
     noteQuery.where("tag").equals(tag);
@@ -56,7 +57,7 @@ export const deleteNote = async (req, res) =>{
 
 export const updateNote = async (req, res) =>{
     const {noteId} = req.params;
-    const note = await Note.findByIdAndUpdate({_id:noteId}, req.body, {
+    const note = await Note.findByIdAndUpdate( noteId, req.body, {
         returnDocument: "after",
     })
     if(!note){
