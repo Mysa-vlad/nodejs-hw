@@ -5,7 +5,7 @@ import { isValidObjectId } from "mongoose";
 export const getAllNotesSchema = {
 [Segments.QUERY]: Joi.object({
     page: Joi.number().integer().min(1).default(1),
-    perPage: Joi.number().min(5).max(20).default(10),
+    perPage: Joi.number().min(5).max(20).default(10).integer(),
     tag: Joi.string().valid(...TAGS),
     search: Joi.string().trim().allow(""),
 })
@@ -14,7 +14,7 @@ const objIdValidator = (value, helpers) => {
   if (isValidObjectId(value)) {
     return value;
   }
-  return helpers.message("Bad id format");
+  return helpers.message("Invalid noteId format");
 };
 
 export const noteIdSchema  = {

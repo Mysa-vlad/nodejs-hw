@@ -6,13 +6,13 @@ export const getAllNotes = async (req, res) => {
 const { page = 1, perPage = 10, tag, search } = req.query;
 const skip = (page - 1) * perPage;
 
-const noteQuery = await Note.find();
+const noteQuery =  Note.find();
 
 if (search) {
-      noteQuery.where = ({
-     title: { $regex: search, $options: 'i' } ,
-     content: { $regex: search, $options: 'i' },
-      }
+      noteQuery.or([
+    { title: { $regex: search, $options: 'i' }} ,
+     {content: { $regex: search, $options: 'i' }},
+      ]
       )
     }
     if (tag) {
@@ -34,7 +34,7 @@ if (search) {
 };
 export const getNoteById = async(req, res)=> {
     const { noteId} = req.params;
-    const note = await Note.findOne({ _id: noteId })
+    const note = await Note.findById( noteId )
         if(!note){
         throw createHttpError(404, "Note not found")
     }
