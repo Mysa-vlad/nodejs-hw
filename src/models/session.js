@@ -3,26 +3,26 @@ import { model, Schema } from "mongoose";
 const sessionSchema = new Schema({
     userId:{
         type: Schema.Types.ObjectId,
-        reqiuired: true
+        required : true
     },
     accessToken: {
         type: String,
-        reqiuired: true
+        required : true
     },
     refreshToken: {
         type: String,
-        reqiuired: true
+        required : true
     },
     accessTokenValidUntil: {
         type: Date,
-        reqiuired: true
+        required : true
     },
     refreshTokenValidUntil: {
         type: Date,
-        reqiuired: true
+        required : true
     },
 },
 {
     timestamps: true
 })
-export const Session = new model("Session", sessionSchema)
+export const Session = model("Session", sessionSchema)

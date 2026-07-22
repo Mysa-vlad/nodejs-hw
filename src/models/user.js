@@ -1,5 +1,5 @@
 
-const { Schema, model } = require("mongoose");
+import { Schema, model } from "mongoose";
 
 const userSchema = new Schema({
     username: {
@@ -22,10 +22,11 @@ const userSchema = new Schema({
     timestamps: true,
   })
 
-  userSchema.pre("save", function(){
+  userSchema.pre("save", function(next){
     if(!this.username){
         this.username = this.email
     }
+    next()
   })
 userSchema.methods.toJSON = function () {
   const obj = this.toObject();
