@@ -1,10 +1,30 @@
 import createHttpError from "http-errors";
 import bcrypt from "bcrypt";
+import fs from "fs/promises";
+import path from "path";
+import { fileURLToPath } from "url";
+import Handlebars from "handlebars";
 import { User } from "../models/user.js";
 import { createSession, setSessionCookies } from "../services/auth.js";
 import { Session } from "../models/session.js";
 import jwt from "jsonwebtoken";
 import { sendEmail } from "../utils/sendMail.js";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const resetPasswordTemplatePath = path.join(
+  __dirname,
+  "..",
+  "templates",
+  "reset-password-email.html",
+);
+
+const renderResetPasswordEmail = async (name, resetLink) => {
+  const templateSource = await fs.readFile(resetPasswordTemplatePath, "utf-8");
+  const template = Handlebars.compile(templateSource);
+
+  return template({ name, resetLink });
+};
 
 export const registerUser = async (req, res) => {
   const existingUser = await User.findOne({ email: req.body.email });
@@ -111,16 +131,20 @@ export const requestResetEmail = async (req, res) => {
     process.env.JWT_SECRET,
     { expiresIn: "15m" },
   );
-  console.log(token);
 
-  const frontEndUrl = `https://stackblitzstartersgg5wnrld-veip--3000--87cf54cd.local-credentialless.webcontainer.io/reset-pwd?token=${token}`;
+  const frontendDomain = process.env.FRONTEND_DOMAIN || "http://localhost:3000";
+  const resetLink = `${frontendDomain}/reset-password?token=${token}`;
+  const html = await renderResetPasswordEmail(
+    user.username || user.email,
+    resetLink,
+  );
 
   try {
     await sendEmail({
       from: process.env.SMTP_FROM,
       to: req.body.email,
       subject: "Reset your password",
-      html: `<p>Click <a href="${frontEndUrl}">here</a> to reset your password</p>`,
+      html,
     });
   } catch {
     throw createHttpError(500, "Something went wrong please try again later");
